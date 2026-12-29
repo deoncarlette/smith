@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="robots" content="noindex">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f5f1e9" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
@@ -43,6 +44,8 @@
   <script>
     // Link to the published Google Sheet (File > Share > Publish to web > CSV). Leave empty until the sheet exists.
     const SHEET_CSV_URL = '';
+    // Preview sample, shown only while SHEET_CSV_URL is empty. Remove once the real sheet is connected.
+    const SAMPLE_CSV = 'Date,Time,Title,Location,Description,Link,Status\n2026-10-24,9:00 AM,WNBA NaLyssa Girls Basketball Camp,"Victory 1 Sports - ACA, 11471 E. Loop 1604 N, Universal City, TX","Middle school (6th-8th grade) 9:00-11:00 AM; high school (9th-12th grade) 12:00-2:00 PM. Q&A, ball handling, shooting competitions, games and a live DJ. Includes camp shirt and lunch. Cost $100.",https://www.instagram.com/nalyssasmith.foundation,Postponed\n';
     const INSTAGRAM_URL = 'https://www.instagram.com/nalyssasmith.foundation';
 
     const list = document.getElementById('event-list');
@@ -97,6 +100,8 @@
         d.append(el('span', '', ev.date.toLocaleDateString('en-US', { month: 'short' })));
         d.append(el('b', '', String(ev.date.getDate())));
         const body = el('div', 'ev-body');
+        if (ev.status) body.append(el('span', 'ev-status', ev.status));
+        if (ev.sample) body.append(el('span', 'ev-sample', 'Sample preview'));
         body.append(el('h3', '', ev.title));
         const when = ev.date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + (ev.time ? ', ' + ev.time : '');
         body.append(el('p', 'ev-meta', when));
@@ -113,11 +118,12 @@
     }
 
     async function loadEvents() {
-      if (!SHEET_CSV_URL) return showEmpty();
+      const sample = !SHEET_CSV_URL;
       try {
-        const res = await fetch(SHEET_CSV_URL, { cache: 'no-cache' });
-        if (!res.ok) throw new Error('bad response');
-        const rows = parseCSV(await res.text());
+        let text;
+        if (sample) text = SAMPLE_CSV;
+        else { const res = await fetch(SHEET_CSV_URL, { cache: 'no-cache' }); if (!res.ok) throw new Error('bad response'); text = await res.text(); }
+        const rows = parseCSV(text);
         const head = rows.shift().map(h => h.trim().toLowerCase());
         const col = n => head.indexOf(n);
         const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -127,8 +133,10 @@
           title: (r[col('title')] || '').trim(),
           location: (r[col('location')] || '').trim(),
           description: (r[col('description')] || '').trim(),
-          link: (r[col('link')] || '').trim()
-        })).filter(e => e.date && e.title && e.date >= today).sort((a, b) => a.date - b.date);
+          link: (r[col('link')] || '').trim(),
+          status: (r[col('status')] || '').trim()
+        })).filter(e => e.date && e.title && (sample || e.date >= today)).sort((a, b) => a.date - b.date);
+        events.forEach(x => x.sample = sample);
         events.length ? render(events) : showEmpty();
       } catch (e) { showEmpty(); }
     }
