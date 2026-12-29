@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f1e9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+  <title>Events | NaLyssa Smith Foundation</title>
+  <meta name="description" content="Upcoming events and moments from the NaLyssa Smith Foundation.">
+  <link rel="canonical" href="https://nalyssasmithfoundation.org/events.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Events | NaLyssa Smith Foundation">
+  <meta property="og:description" content="Upcoming events and moments from the NaLyssa Smith Foundation.">
+  <meta property="og:url" content="https://nalyssasmithfoundation.org/events.html">
+  <meta property="og:image" content="https://nalyssasmithfoundation.org/images/foundation-picture-2.jpg">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <main id="top" class="page bold-page">
+    <nav class="nav"><a class="brand" href="index.html" aria-label="NaLyssa Smith Foundation home"><img class="logo" src="images/logo.png" alt="NS logo" width="900" height="684"></a><nav><a href="index.html#bold-mission">Mission</a><a href="index.html#bold-work">Our Focus</a><a href="index.html#bold-cause">Advocacy</a><a class="keep" href="events.html" aria-current="page">Events</a></nav><a class="donate-link" href="https://cccfoundation.fcsuite.com/erp/donate/create/fund?funit_id=7699" target="_blank" rel="noopener">Give now <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7"/></svg></a></nav>
+
+    <header class="ev-hero"><small>Events</small><h1>Show up with us.</h1></header>
+
+    <section class="events-wrap" id="upcoming" aria-labelledby="upcoming-title">
+      <h2 id="upcoming-title">Upcoming events</h2>
+      <div id="event-list" aria-live="polite"></div>
+    </section>
+
+    <section class="gallery" id="gallery" aria-labelledby="gallery-title">
+      <h2 id="gallery-title">Moments from our events</h2>
+      <p class="lede">Photos and videos from the foundation's events and community work.</p>
+      <div class="gallery-grid">
+        <iframe class="ig-frame" src="https://www.instagram.com/reel/DhWb285xwrF/embed" title="Video from a NaLyssa Smith Foundation event on Instagram" loading="lazy" allowfullscreen></iframe>
+      </div>
+      <a class="follow" href="https://www.instagram.com/nalyssasmith.foundation" target="_blank" rel="noopener">Follow us on Instagram <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7"/></svg></a>
+    </section>
+
+    <section class="final"><small>Be part of what comes next.</small><h2>Be part of the next win.</h2><p>Your generosity helps turn a shared belief in community into action that changes lives.</p><a class="cta" href="https://cccfoundation.fcsuite.com/erp/donate/create/fund?funit_id=7699" target="_blank" rel="noopener">Make a donation <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7"/></svg></a></section>
+
+    <footer><b>NaLyssa Smith Foundation</b><div class="credits">Foundation photos provided for this website.</div></footer>
+  </main>
+
+  <script>
+    // Link to the published Google Sheet (File > Share > Publish to web > CSV). Leave empty until the sheet exists.
+    const SHEET_CSV_URL = '';
+    const INSTAGRAM_URL = 'https://www.instagram.com/nalyssasmith.foundation';
+
+    const list = document.getElementById('event-list');
+
+    function parseCSV(text) {
+      const rows = []; let row = [], cell = '', q = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (q) {
+          if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+          else cell += c;
+        } else if (c === '"') q = true;
+        else if (c === ',') { row.push(cell); cell = ''; }
+        else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+        else if (c !== '\r') cell += c;
+      }
+      if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+      return rows;
+    }
+
+    function parseDate(s) {
+      s = (s || '').trim();
+      let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (m) return new Date(+m[1], m[2] - 1, +m[3]);
+      m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+      if (m) { let y = +m[3]; if (y < 100) y += 2000; return new Date(y, m[1] - 1, +m[2]); }
+      return null;
+    }
+
+    function el(tag, cls, text) {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text) n.textContent = text;
+      return n;
+    }
+
+    function showEmpty() {
+      list.replaceChildren();
+      const box = el('div', 'ev-empty');
+      box.append(el('p', '', 'No events are scheduled right now. Follow us on Instagram to hear about the next one first.'));
+      const a = el('a', '', 'Follow on Instagram');
+      a.href = INSTAGRAM_URL; a.target = '_blank'; a.rel = 'noopener';
+      box.append(a);
+      list.append(box);
+    }
+
+    function render(events) {
+      list.replaceChildren();
+      events.forEach(ev => {
+        const art = el('article', 'event');
+        const d = el('div', 'ev-date');
+        d.append(el('span', '', ev.date.toLocaleDateString('en-US', { month: 'short' })));
+        d.append(el('b', '', String(ev.date.getDate())));
+        const body = el('div', 'ev-body');
+        body.append(el('h3', '', ev.title));
+        const when = ev.date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + (ev.time ? ', ' + ev.time : '');
+        body.append(el('p', 'ev-meta', when));
+        if (ev.location) body.append(el('p', 'ev-meta', ev.location));
+        if (ev.description) body.append(el('p', '', ev.description));
+        art.append(d, body);
+        if (/^https?:\/\//i.test(ev.link)) {
+          const a = el('a', 'ev-link', 'Details');
+          a.href = ev.link; a.target = '_blank'; a.rel = 'noopener';
+          art.append(a);
+        }
+        list.append(art);
+      });
+    }
+
+    async function loadEvents() {
+      if (!SHEET_CSV_URL) return showEmpty();
+      try {
+        const res = await fetch(SHEET_CSV_URL, { cache: 'no-cache' });
+        if (!res.ok) throw new Error('bad response');
+        const rows = parseCSV(await res.text());
+        const head = rows.shift().map(h => h.trim().toLowerCase());
+        const col = n => head.indexOf(n);
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        const events = rows.map(r => ({
+          date: parseDate(r[col('date')]),
+          time: (r[col('time')] || '').trim(),
+          title: (r[col('title')] || '').trim(),
+          location: (r[col('location')] || '').trim(),
+          description: (r[col('description')] || '').trim(),
+          link: (r[col('link')] || '').trim()
+        })).filter(e => e.date && e.title && e.date >= today).sort((a, b) => a.date - b.date);
+        events.length ? render(events) : showEmpty();
+      } catch (e) { showEmpty(); }
+    }
+    loadEvents();
+  </script>
+</body>
+</html>
