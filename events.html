@@ -45,7 +45,7 @@
     // Link to the published Google Sheet (File > Share > Publish to web > CSV). Leave empty until the sheet exists.
     const SHEET_CSV_URL = '';
     // Preview sample, shown only while SHEET_CSV_URL is empty. Remove once the real sheet is connected.
-    const SAMPLE_CSV = 'Date,Time,Title,Location,Description,Link,Status\n2026-10-24,9:00 AM,WNBA NaLyssa Girls Basketball Camp,"Victory 1 Sports - ACA, 11471 E. Loop 1604 N, Universal City, TX","Middle school (6th-8th grade) 9:00-11:00 AM; high school (9th-12th grade) 12:00-2:00 PM. Q&A, ball handling, shooting competitions, games and a live DJ. Includes camp shirt and lunch. Cost $100.",https://www.instagram.com/nalyssasmith.foundation,Postponed\n';
+    const SAMPLE_CSV = 'Date,Time,Title,Location,Description,Link,Status\n2026-10-24,9:00 AM,WNBA NaLyssa Girls Basketball Camp,"Victory 1 Sports - ACA, 11471 E. Loop 1604 N, Universal City, TX","Middle school (6th-8th grade) 9:00-11:00 AM\nHigh school (9th-12th grade) 12:00-2:00 PM\nQ&A, ball handling, shooting competitions, games and a live DJ\nIncludes camp shirt and lunch\nCost $100",https://www.instagram.com/nalyssasmith.foundation,Postponed\n';
     const INSTAGRAM_URL = 'https://www.instagram.com/nalyssasmith.foundation';
 
     const list = document.getElementById('event-list');
@@ -106,7 +106,14 @@
         const when = ev.date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + (ev.time ? ', ' + ev.time : '');
         body.append(el('p', 'ev-meta', when));
         if (ev.location) body.append(el('p', 'ev-meta', ev.location));
-        if (ev.description) body.append(el('p', '', ev.description));
+        if (ev.description) {
+          const lines = ev.description.split(/\r?\n/).map(l => l.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean);
+          if (lines.length > 1) {
+            const ul = el('ul', 'ev-list');
+            lines.forEach(l => ul.append(el('li', '', l)));
+            body.append(ul);
+          } else if (lines.length) body.append(el('p', '', lines[0]));
+        }
         art.append(d, body);
         if (/^https?:\/\//i.test(ev.link)) {
           const a = el('a', 'ev-link', 'Details');
