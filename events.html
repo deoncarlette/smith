@@ -14,7 +14,7 @@
   <meta property="og:description" content="Upcoming events and moments from the NaLyssa Smith Foundation.">
   <meta property="og:url" content="https://nalyssasmithfoundation.org/events.html">
   <meta property="og:image" content="https://nalyssasmithfoundation.org/images/foundation-picture-2.jpg">
-  <link rel="stylesheet" href="site.css?v=3">
+  <link rel="stylesheet" href="site.css?v=4">
 </head>
 <body>
   <main id="top" class="page bold-page">
@@ -102,20 +102,20 @@
         d.append(el('b', '', String(ev.date.getDate())));
         const top = el('div', 'ev-top');
         top.append(el('h3', '', ev.title));
-        const when = ev.date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + (ev.time ? ', ' + ev.time : '');
-        top.append(el('p', 'ev-meta', when));
-        if (ev.location) top.append(el('p', 'ev-meta', ev.location));
         head.append(d, top);
         art.append(head);
+        const box = el('div', 'ev-details');
+        const when = ev.date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + (ev.time ? ', ' + ev.time : '');
+        box.append(el('p', 'ev-meta', when));
+        if (ev.location) box.append(el('p', 'ev-meta', ev.location));
+        art.append(box);
         if (ev.description) {
-          const box = el('div', 'ev-details');
           const lines = ev.description.split(/\r?\n/).map(l => l.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean);
           if (lines.length > 1) {
             const ul = el('ul', 'ev-list');
             lines.forEach(l => ul.append(el('li', '', l)));
             box.append(ul);
           } else if (lines.length) box.append(el('p', '', lines[0]));
-          art.append(box);
         }
         const foot = el('div', 'ev-foot');
         if (ev.status) foot.append(el('span', 'ev-status', ev.status));
