@@ -96,30 +96,36 @@
       list.replaceChildren();
       events.forEach(ev => {
         const art = el('article', 'event');
+        const head = el('div', 'ev-head');
         const d = el('div', 'ev-date');
         d.append(el('span', '', ev.date.toLocaleDateString('en-US', { month: 'short' })));
         d.append(el('b', '', String(ev.date.getDate())));
-        const body = el('div', 'ev-body');
-        if (ev.status) body.append(el('span', 'ev-status', ev.status));
-        if (ev.sample) body.append(el('span', 'ev-sample', 'Sample preview'));
-        body.append(el('h3', '', ev.title));
+        const top = el('div', 'ev-top');
+        top.append(el('h3', '', ev.title));
         const when = ev.date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + (ev.time ? ', ' + ev.time : '');
-        body.append(el('p', 'ev-meta', when));
-        if (ev.location) body.append(el('p', 'ev-meta', ev.location));
+        top.append(el('p', 'ev-meta', when));
+        if (ev.location) top.append(el('p', 'ev-meta', ev.location));
+        head.append(d, top);
+        art.append(head);
         if (ev.description) {
+          const box = el('div', 'ev-details');
           const lines = ev.description.split(/\r?\n/).map(l => l.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean);
           if (lines.length > 1) {
             const ul = el('ul', 'ev-list');
             lines.forEach(l => ul.append(el('li', '', l)));
-            body.append(ul);
-          } else if (lines.length) body.append(el('p', '', lines[0]));
+            box.append(ul);
+          } else if (lines.length) box.append(el('p', '', lines[0]));
+          art.append(box);
         }
-        art.append(d, body);
+        const foot = el('div', 'ev-foot');
+        if (ev.status) foot.append(el('span', 'ev-status', ev.status));
+        if (ev.sample) foot.append(el('span', 'ev-sample', 'Sample preview'));
         if (/^https?:\/\//i.test(ev.link)) {
           const a = el('a', 'ev-link', 'Details');
           a.href = ev.link; a.target = '_blank'; a.rel = 'noopener';
-          art.append(a);
+          foot.append(a);
         }
+        if (foot.childNodes.length) art.append(foot);
         list.append(art);
       });
     }
