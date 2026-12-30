@@ -26,3 +26,4 @@
     @media(max-width:800px){.ev-head{grid-template-columns:84px 1fr;gap:18px}.ev-date b{font-size:32px}.ev-hero{padding:48px 20px 44px}.events-wrap,.gallery{padding-left:20px;padding-right:20px}.ig-frame{height:600px}}
     .ev-status,.ev-sample{display:inline-block;font:800 11px/1 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:11px 12px;margin:0;border:1px solid #d9ff43;color:#d9ff43}.ev-status{background:#ff4d3d;border-color:#ff4d3d;color:#111}
         .ev-list{list-style:none;margin:8px 0 0;padding:0;color:#d6d3cc;line-height:1.7;max-width:70ch}.ev-list li{position:relative;margin:3px 0;padding-left:1.1em}.ev-list li::before{content:'';position:absolute;left:0;top:.72em;width:6px;height:6px;border-radius:50%;background:#d9ff43}
+    behold-widget{display:block;width:100%;min-height:320px}
