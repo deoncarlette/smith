@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="robots" content="noindex">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f5f1e9" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
@@ -14,7 +13,7 @@
   <meta property="og:description" content="Upcoming events and moments from the NaLyssa Smith Foundation.">
   <meta property="og:url" content="https://nalyssasmithfoundation.org/events.html">
   <meta property="og:image" content="https://nalyssasmithfoundation.org/images/foundation-picture-2.jpg">
-  <link rel="stylesheet" href="site.css?v=7">
+  <link rel="stylesheet" href="site.css?v=8">
 </head>
 <body>
   <main id="top" class="page bold-page">
@@ -44,9 +43,7 @@
   <script type="module" src="https://w.behold.so/widget.js"></script>
   <script>
     // Link to the published Google Sheet (File > Share > Publish to web > CSV). Leave empty until the sheet exists.
-    const SHEET_CSV_URL = '';
-    // Preview sample, shown only while SHEET_CSV_URL is empty. Remove once the real sheet is connected.
-    const SAMPLE_CSV = 'Date,Time,Title,Location,Description,Link,Status\n2026-10-24,9:00 AM,WNBA NaLyssa Girls Basketball Camp,"Victory 1 Sports - ACA, 11471 E. Loop 1604 N, Universal City, TX","Middle school (6th-8th grade) 9:00-11:00 AM\nHigh school (9th-12th grade) 12:00-2:00 PM\nQ&A, ball handling, shooting competitions, games and a live DJ\nIncludes camp shirt and lunch\nCost $100",https://www.instagram.com/nalyssasmith.foundation,Postponed\n';
+    const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRLHgoy39OzPhwJM_MNUCrboKs7m88yLhrsAsswGPrVyI5EToXDcTgjMMNNHu0UXaE007ckMBpQgrJA/pub?gid=0&single=true&output=csv';
     const INSTAGRAM_URL = 'https://www.instagram.com/nalyssasmith.foundation';
 
     const list = document.getElementById('event-list');
@@ -132,11 +129,10 @@
     }
 
     async function loadEvents() {
-      const sample = !SHEET_CSV_URL;
+      const sample = false;
       try {
         let text;
-        if (sample) text = SAMPLE_CSV;
-        else { const res = await fetch(SHEET_CSV_URL, { cache: 'no-cache' }); if (!res.ok) throw new Error('bad response'); text = await res.text(); }
+        { const res = await fetch(SHEET_CSV_URL, { cache: 'no-cache' }); if (!res.ok) throw new Error('bad response'); text = await res.text(); }
         const rows = parseCSV(text);
         const head = rows.shift().map(h => h.trim().toLowerCase());
         const col = n => head.indexOf(n);
