@@ -14,7 +14,7 @@
   <meta property="og:description" content="Upcoming events and moments from the NaLyssa Smith Foundation.">
   <meta property="og:url" content="https://nalyssasmithfoundation.org/events.html">
   <meta property="og:image" content="https://nalyssasmithfoundation.org/images/foundation-picture-2.jpg">
-  <link rel="stylesheet" href="site.css?v=4">
+  <link rel="stylesheet" href="site.css?v=5">
 </head>
 <body>
   <main id="top" class="page bold-page">
@@ -31,7 +31,7 @@
       <h2 id="gallery-title">Moments from our events</h2>
       <p class="lede">Photos and videos from the foundation's events and community work.</p>
       <div class="gallery-grid">
-        <iframe class="ig-frame" src="https://www.instagram.com/reel/DhWb285xwrF/embed" title="Video from a NaLyssa Smith Foundation event on Instagram" loading="lazy" allowfullscreen></iframe>
+        <behold-widget feed-id="PQ4JwA5Vp9ukWMZZsOwu"></behold-widget>
       </div>
       <a class="follow" href="https://www.instagram.com/nalyssasmith.foundation" target="_blank" rel="noopener">Follow us on Instagram <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7"/></svg></a>
     </section>
@@ -41,6 +41,11 @@
     <footer><b>NaLyssa Smith Foundation</b><div class="credits">Foundation photos provided for this website.</div></footer>
   </main>
 
+  <script type="module">
+    const s = document.createElement("script");
+    s.src = "https://w.behold.so/widget.js";
+    document.head.append(s);
+  </script>
   <script>
     // Link to the published Google Sheet (File > Share > Publish to web > CSV). Leave empty until the sheet exists.
     const SHEET_CSV_URL = '';
