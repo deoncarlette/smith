@@ -13,7 +13,7 @@
   <meta property="og:description" content="Upcoming events and moments from the NaLyssa Smith Foundation.">
   <meta property="og:url" content="https://nalyssasmithfoundation.org/events.html">
   <meta property="og:image" content="https://nalyssasmithfoundation.org/images/foundation-picture-2.jpg">
-  <link rel="stylesheet" href="site.css?v=9">
+  <link rel="stylesheet" href="site.css?v=10">
 </head>
 <body>
   <main id="top" class="page bold-page">
@@ -82,6 +82,9 @@
 
     function showEmpty() {
       list.replaceChildren();
+      // No upcoming events: lead with the gallery instead.
+      const up = document.getElementById('upcoming'), gal = document.getElementById('gallery');
+      if (up && gal) up.before(gal);
       const box = el('div', 'ev-empty');
       box.append(el('p', '', 'No events are scheduled right now. Follow us on Instagram to hear about the next one first.'));
       const a = el('a', '', 'Follow on Instagram');
